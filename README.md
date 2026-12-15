@@ -56,6 +56,14 @@ src/
   scene/               card geometry, paper sheets, room and candles, particles, bloom + grade
 ```
 
+## Backend
+
+Supabase (`supabase/`): `0001`/`0002` migrations, edge functions `create-card`, `update-card`, `sign-upload`, `report-card`, `cleanup`.
+The browser only needs `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (put them in `.env.local`). Without them the
+viewer, demos and presets still work; making and opening shared cards does not.
+Deploy: `supabase functions deploy --project-ref <ref> --use-api`. `supabase/tests/rls.sql` checks the access rules.
+Vercel needs the same two variables plus `CRON_SECRET` and `CLEANUP_SECRET` (the latter also set as a Supabase secret).
+
 ## Notes
 
 - This is a port of a three r128 single-file card to three 0.187. To keep the r128 look, `core/three-compat.ts`

@@ -319,10 +319,13 @@ create table rate_limits (
 |-------|------|----------|------|
 | **P0 地基 ✅ 2026-12-15** | MPA 拆分、`core/three-compat.ts`、`dateMode`、scene `setProgress/dispose`、旧参数兼容 | `npm test` 通过；`/card/` 和原 anniversary 截图一致 | 1 天 |
 | **P1 新 presets ✅ 2026-12-15** | 生成 birthday + wedding art、写 preset、demo draft、CJK 字体组合 + canvas 文字换行（§4.1） | `/card/?demo=birthday`、`?demo=wedding` 能完整开卡；中文名字和 20 字英文名字都能看清 | 1.5–2.5 天（art 返工次数决定） |
-| **P2 后端** | Supabase migration（3 张表、`status`、trigger、RLS、RPC、bucket）、3 个 edge function、`rate_limits`、`CardDraft` 校验、`api/` client、照片压缩（WebP/JPEG fallback + 缩略图）上传、相框图层（`focus` 裁切）、收卡人打开流程 + 静态版 + 找不到页（§4.2） | 建卡 → `/c/<slug>` 能读；`draft`/`removed` 卡读不到、显示找不到页；无 token 改卡被拒；anon 不能 list 表；超限返回 429；iPhone Safari 传的照片方向正确、≤ 400 KB、能显示在卡里；关掉 WebGL 能看到静态版 | 3 天 |
-| **P3 编辑器** | schema 表单、实时预览（轻/重更新）、autosave、照片步骤（选相框照片 + 拖动定位）、send 面板（两种链接分开 + 离开提醒）、edit link | 从零做一张带照片的生日卡，手机打开短链接；用 edit link 改完同一链接更新；创建者自己打开不触发"已读" | 2 天 |
-| **P5 上线** | Landing **简版**（hero + demo 静图 + CTA）、Vercel 部署（rewrites、env、OG edge function + 爬虫 middleware）、举报流程、清理任务 + free tier 防暂停、性能、a11y | Lighthouse perf ≥ 85（landing）；WhatsApp 里贴链接有 OG 图；线上全流程通；清理任务在本地跑一遍删对了数据 | 2 天 |
+| **P2 后端 ✅ 2026-12-16** | Supabase migration（3 张表、`status`、trigger、RLS、RPC、bucket）、3 个 edge function、`rate_limits`、`CardDraft` 校验、`api/` client、照片压缩（WebP/JPEG fallback + 缩略图）上传、相框图层（`focus` 裁切）、收卡人打开流程 + 静态版 + 找不到页（§4.2） | 建卡 → `/c/<slug>` 能读；`draft`/`removed` 卡读不到、显示找不到页；无 token 改卡被拒；anon 不能 list 表；超限返回 429；iPhone Safari 传的照片方向正确、≤ 400 KB、能显示在卡里；关掉 WebGL 能看到静态版 | 3 天 |
+| **P3 编辑器 ✅ 2026-12-16** | schema 表单、实时预览（轻/重更新）、autosave、照片步骤（选相框照片 + 拖动定位）、send 面板（两种链接分开 + 离开提醒）、edit link | 从零做一张带照片的生日卡，手机打开短链接；用 edit link 改完同一链接更新；创建者自己打开不触发"已读" | 2 天 |
+| **P5 上线 ✅ 2026-12-16（见下）** | Landing **简版**（hero + demo 静图 + CTA）、Vercel 部署（rewrites、env、OG edge function + 爬虫 middleware）、举报流程、清理任务 + free tier 防暂停、性能、a11y | Lighthouse perf ≥ 85（landing）；WhatsApp 里贴链接有 OG 图；线上全流程通；清理任务在本地跑一遍删对了数据 | 2 天 |
 | **P4 Landing 完整版**（上线后） | 7 段滚动叙事、色温切换、reduced-motion、手机、静帧 fallback | 桌面 60fps；手机不卡；Playwright 每段截图 | 3–4 天 |
+
+**P5 实际做法（与上表不同处）：** `@vercel/og` 在这个 ESM 项目里的 Node 函数跑不起来（`Dynamic require of "fs"`），edge 又不支持，所以 OG 图改成按 occasion 预渲染的静态 PNG（`public/og/<occasion>.png`），middleware 只查 occasion，不显示名字/note/照片。清理任务是 Supabase edge function `cleanup`（`x-cleanup-secret` 保护），由 Vercel cron `api/cleanup.ts` 每天 03:17 UTC 调用，同时防 free tier 暂停。
+**还没验证：** 真机 iPhone Safari 的照片方向和 WebP→JPEG fallback、WhatsApp 真实预览、Lighthouse、编辑器手机布局、Playwright 回归集。
 
 **顺序：P0 → P1 → P2 → P3 → P5 上线（约 9.5–10.5 天），之后再做 P4（3–4 天）。** 最大风险是 P1 的 art 质量（Codex 生图返工），其次是 P2 的 RLS 写错导致数据外泄（用测试锁住），第三是 P4 在手机上的性能。
 
