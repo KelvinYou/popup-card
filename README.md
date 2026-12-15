@@ -1,0 +1,65 @@
+# Pop-up card
+
+A 3D paper pop-up greeting card (Vite + TypeScript + three.js). You set it up through a config:
+the text, colours, fonts, motif, layer art, particles and lighting props all come from one preset file.
+It ships with an anniversary card.
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm test           # keying + text unit tests
+npm run build      # static site in dist/ (absolute paths: host at the domain root)
+```
+
+## Personalise without rebuilding
+
+URL parameters override the preset:
+
+| Param   | Example               | Effect                                   |
+|---------|-----------------------|------------------------------------------|
+| `card`  | `anniversary`         | which preset                             |
+| `to`    | `Amy`                 | name on the cover, `{to}`                |
+| `from`  | `Ben`                 | signature, `{from}`                      |
+| `since` | `2019-06-01`          | start of the year count; empty = no date |
+| `note`  | `Line%20one%0ALine 2` | the handwritten note (`%0A` = new line)  |
+
+`/card/?to=Amy&from=Ben&since=2019-06-01` (old `/?…` links redirect to `/card/`)
+
+## Make a new card
+
+1. Paint the layers. Use 3:2 images. Put each cut-out on a flat `#00ff00` green background.
+   - `backdrop`: fills the back panel, no keying (sky, wall, scenery)
+   - `layers`: pop-ups from back to front (hills, a tree, a front border)
+   - Gold areas become metallic foil. A glow rule (`moon`, `windows`, `lights`, or your own
+     `GlowRule`) picks the pixels that light up once the card opens.
+2. Put the images in `public/art/<id>/`. They are keyed in the browser, in a worker, so there is
+   no preprocessing step. Convert PNGs to high-quality WebP to keep the download small.
+3. Copy `src/config/presets/anniversary.ts` to `<id>.ts`. Change the text, theme, layer sizes
+   and particles. Every field is documented in `src/config/types.ts`.
+4. Register it in `PRESETS` in `src/config/index.ts`, then open `/card/?card=<id>`.
+
+Text fields take the placeholders `{to}`, `{from}`, `{counter}`, `{date}` and `{n}`. `textNoDate`
+replaces any text field when the card has no date.
+
+## Layout
+
+```
+src/
+  main.ts              card viewer (/card/): config → text → theme → scene
+  core/three-compat.ts r128 look shims; import first in every entry that renders
+  landing/, editor/    placeholders for / and /create/ (PLAN.md P4, P3)
+  config/              types, presets, URL overrides
+  text.ts              year count, placeholders
+  ui.ts                DOM: theme variables, buttons, note dialog
+  art/chroma.ts        green-screen key, foil (orm) and glow maps (pure, tested)
+  art/load.ts          worker keying (main-thread fallback) → GPU textures
+  scene/               card geometry, paper sheets, room and candles, particles, bloom + grade
+```
+
+## Notes
+
+- This is a port of a three r128 single-file card to three 0.187. To keep the r128 look, `core/three-compat.ts`
+  turns off colour management and removes the newer ×π on diffuse environment light. Point
+  lights use softer decay. Bloom buffers are 8-bit. See the comments in `scene/ambience.ts` and
+  `scene/post.ts`.
+- Without WebGL, the page shows only the note.

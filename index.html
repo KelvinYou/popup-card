@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pop-up card</title>
+<!-- old links like /?card=…&to=… keep working: send them to the viewer before anything paints -->
+<script>
+  if (/[?&](card|to|from|since|note)=/.test(location.search)) location.replace('/card/' + location.search);
+</script>
+</head>
+<body>
+<main id="landing"><h1>Pop-up card</h1><p><a href="/create/">Make yours</a> · <a href="/card/">See the demo</a></p></main>
+<script type="module" src="/src/landing/main.ts"></script>
+</body>
+</html>
