@@ -64,6 +64,20 @@ viewer, demos and presets still work; making and opening shared cards does not.
 Deploy: `supabase functions deploy --project-ref <ref> --use-api`. `supabase/tests/rls.sql` checks the access rules.
 Vercel needs the same two variables plus `CRON_SECRET` and `CLEANUP_SECRET` (the latter also set as a Supabase secret).
 
+## Releasing
+
+`main` is the working branch; CI (typecheck, tests, build) runs on every push and PR. Production only changes when you tag:
+
+```bash
+npm version minor        # or patch / major: bumps package.json, commits, tags vX.Y.Z
+git push origin main --follow-tags
+```
+
+The `Release` workflow re-runs the checks on the tagged commit, moves the `release` branch to it (Vercel's production
+branch), and creates a GitHub Release with notes. Pushes to `main` get preview deployments only.
+Rollback: revert the bad commit on `main` and tag a new patch version.
+Supabase migrations and edge functions are deployed separately (`supabase db push`, `supabase functions deploy`).
+
 ## Notes
 
 - This is a port of a three r128 single-file card to three 0.187. To keep the r128 look, `core/three-compat.ts`

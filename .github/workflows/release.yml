@@ -1,0 +1,33 @@
+name: Release
+# Production only moves when a version tag is pushed (git tag v0.2.0 && git push origin v0.2.0).
+# The job checks the tagged commit, then points the `release` branch at it. Vercel's production branch is
+# `release`, so Vercel deploys exactly that commit. Rolling back = tag (or re-tag) an older commit.
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Tag must be on main and match package.json
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::$GITHUB_REF_NAME is not on main"; exit 1; }
+          v=$(node -p "require('./package.json').version")
+          [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "::error::package.json is $v but the tag is $GITHUB_REF_NAME"; exit 1; }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Point release at the tagged commit (Vercel deploys it)
+        run: git push --force origin "$GITHUB_SHA:refs/heads/release"
+      - name: GitHub release with notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag || gh release edit "$GITHUB_REF_NAME" --latest
