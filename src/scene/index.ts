@@ -31,6 +31,8 @@ export interface CardController {
   setMode(mode: 'auto' | 'scrub'): void;
   /** 0 (closed) to 1 (open); only used in scrub mode. Crossing 1 fires the celebration once. */
   setProgress(t: number): void;
+  /** Skip rendering while the canvas is off screen; the loop resumes where it was. */
+  setPaused(paused: boolean): void;
   /** Stops the loop and frees the GPU: geometry, materials, textures, render targets, the WebGL context. */
   dispose(): void;
 }
@@ -100,7 +102,7 @@ export async function createCardScene(canvas: HTMLCanvasElement, cfg: CardConfig
     post?.setSize(w, h);
   };
   addEventListener('resize', resize); resize();
-  let stopped = false, frame = 0;
+  let stopped = false, paused = false, frame = 0;
   const lerp = THREE.MathUtils.lerp;
   const placeCamera = (t: number, time: number) => {
     const pitch = lerp(1.08, 0.3, t) + pitchAdj;
@@ -145,6 +147,12 @@ export async function createCardScene(canvas: HTMLCanvasElement, cfg: CardConfig
     jump() { goal = prog = 1; quiet = true; },
     setMode(m) { mode = m; if (m === 'scrub') scrubT = prog; else goal = prog > 0.5 ? 1 : 0; },
     setProgress(t) { scrubT = THREE.MathUtils.clamp(t, 0, 1); },
+    setPaused(p) {
+      if (p === paused || stopped) return;
+      paused = p;
+      if (paused) cancelAnimationFrame(frame);
+      else { timer.reset(); frame = requestAnimationFrame(loop); }
+    },
     dispose() {
       if (stopped) return;
       stopped = true;
@@ -164,7 +172,7 @@ export async function createCardScene(canvas: HTMLCanvasElement, cfg: CardConfig
 
   const timer = new THREE.Timer();
   const loop = (now?: number) => {
-    if (stopped) return;
+    if (stopped || paused) return;
     timer.update(now);
     const dt = Math.min(timer.getDelta(), 0.05), time = timer.getElapsed();
     const before = prog;
