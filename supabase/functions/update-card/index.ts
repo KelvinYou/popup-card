@@ -4,6 +4,7 @@ import { authCard, db, json, serve } from '../_shared/util.ts';
 serve(async (_req, body) => {
   const card = await authCard(body.slug, body.token);
   if (!card || card.status === 'removed') return json({ error: 'not_found' }, 404);
+  if (body.read === true) return json({ draft: card.draft, status: card.status });
   const patch: Record<string, unknown> = {};
   let removedPaths: string[] = [];
 
