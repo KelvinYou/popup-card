@@ -13,7 +13,8 @@
 <body class="editor">
 <div id="app">
   <section id="form" aria-label="Card details">
-    <header><a href="/" class="back">Pop-up card</a><h1>Make your card</h1><p id="save-state" role="status" aria-live="polite"></p></header>
+    <div id="fields">
+    <header><a href="/" class="back">Pop-up card</a><h1>Make your card</h1></header>
 
     <fieldset>
       <legend>Occasion</legend>
@@ -34,11 +35,12 @@
     </fieldset>
 
     <fieldset>
-      <legend>Photos <small>up to 6 · shown in a frame inside the card and in an album under the note</small></legend>
+      <legend>Photos</legend>
+      <small class="lead">Up to six. One stands in a frame inside the card; all of them sit in an album under the note.</small>
       <div id="photos"></div>
       <label class="file"><input id="f-files" type="file" accept="image/*" multiple><span>Add photos</span></label>
       <small id="photo-state" role="status" aria-live="polite"></small>
-      <small id="photo-hint">Tap a photo to choose what stays in the frame. The round button picks the framed one.</small>
+      <small id="photo-hint">Tap a spot on a photo to keep it in view when the frame crops it.</small>
     </fieldset>
 
     <fieldset>
@@ -47,15 +49,18 @@
       <label>Candles<select id="f-candles"><option value="">Preset default</option><option value="on">On</option><option value="off">Off</option></select></label>
     </fieldset>
 
-    <fieldset id="send">
-      <legend>Send it</legend>
-      <button id="b-make" type="button" class="primary">Create the link</button>
-      <p id="send-error" class="err" role="alert" hidden></p>
-      <div id="links" hidden>
-        <label>Share this with them<span class="copy"><input id="l-share" readonly><button type="button" data-copy="l-share">Copy</button></span></label>
-        <label>Your edit link <b>(keep it safe: it is the only way to change the card)</b><span class="copy"><input id="l-edit" readonly><button type="button" data-copy="l-edit">Copy</button></span></label>
-      </div>
+    <fieldset id="links" hidden>
+      <legend>Your links</legend>
+      <label>Send this one to them<span class="copy"><input id="l-share" readonly><button type="button" data-copy="l-share">Copy</button></span></label>
+      <label>Keep this one to edit the card later<span class="copy"><input id="l-edit" readonly><button type="button" data-copy="l-edit">Copy</button></span></label>
+      <small>Anyone with the edit link can change the card, and it cannot be recovered if you lose it.</small>
     </fieldset>
+    </div>
+    <div id="send">
+      <p id="send-error" class="err" role="alert" hidden></p>
+      <p id="save-state" role="status" aria-live="polite"></p>
+      <button id="b-make" type="button" class="primary">Create the link</button>
+    </div>
   </section>
   <section id="stage" aria-label="Preview">
     <iframe id="preview" title="Live preview of your card" src="/card/?preview=1" allow="fullscreen"></iframe>

@@ -51,6 +51,9 @@ export async function compressPhoto(file: File) {
   } finally { bmp.close(); }
 }
 
+/** Object URLs of thumbnails compressed in this session, by storage path: the editor shows these right after an upload instead of fetching them back. */
+export const localThumbs = new Map<string, string>();
+
 /** Compress, ask for signed upload URLs, upload both files. Returns the draft entry. */
 export async function uploadPhoto(creds: EditCredentials, file: File): Promise<DraftPhoto> {
   const c = await compressPhoto(file);
@@ -60,5 +63,6 @@ export async function uploadPhoto(creds: EditCredentials, file: File): Promise<D
     const { error } = await bucket.uploadToSignedUrl(u.path, u.token, blob, { contentType: blob.type });
     if (error) throw new ApiError('upload_failed', 0);
   }
+  localThumbs.set(urls.photo.path, URL.createObjectURL(c.thumb));
   return { path: urls.photo.path, w: c.w, h: c.h, focus: { x: 0.5, y: 0.5 } };
 }

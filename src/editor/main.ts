@@ -4,7 +4,7 @@ import type { CardDraft, DraftPhoto } from '../draft';
 import { MAX_PHOTOS, MOTIFS, PRESET_IDS, sanitizeDraft, validYmd } from '../draft';
 import { ApiError, backendConfigured, photoUrl } from '../api/client';
 import { createCard, readForEdit, rememberCard, saveCard, tokenFor, type EditCredentials } from '../api/cards';
-import { uploadPhoto } from '../api/photos';
+import { localThumbs, uploadPhoto } from '../api/photos';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const DRAFT_KEY = 'popup-card:draft', CURRENT_KEY = 'popup-card:current';
@@ -75,7 +75,9 @@ function renderPresets() {
   box.replaceChildren();
   for (const id of PRESET_IDS) {
     const b = document.createElement('button');
-    b.type = 'button'; b.setAttribute('role', 'radio'); b.textContent = PRESET_LABEL[id] ?? id;
+    b.type = 'button'; b.setAttribute('role', 'radio');
+    b.style.backgroundImage = `url(/art/${id}/sky.webp)`;
+    const label = document.createElement('span'); label.textContent = PRESET_LABEL[id] ?? id; b.append(label);
     b.setAttribute('aria-checked', String(draft.preset === id));
     b.onclick = () => { draft.preset = id; renderPresets(); renderPlaceholders(); changed(); };
     box.append(b);
@@ -126,7 +128,7 @@ function renderPhotos() {
     const el = document.createElement('div');
     el.className = 'ph' + ((draft.framePhoto ?? 0) === i ? ' framed' : '');
     const img = document.createElement('img');
-    img.src = photoUrl(p.path, true); img.alt = `Photo ${i + 1}`;
+    img.src = localThumbs.get(p.path) ?? photoUrl(p.path, true); img.alt = `Photo ${i + 1}`;
     img.onerror = () => { img.onerror = null; img.src = photoUrl(p.path); };
     const dot = document.createElement('i'); dot.className = 'dot';
     const place = () => { dot.style.left = (p.focus?.x ?? 0.5) * 100 + '%'; dot.style.top = (p.focus?.y ?? 0.5) * 100 + '%'; };
@@ -137,9 +139,11 @@ function renderPhotos() {
       place(); changed();
     };
     const pick = document.createElement('button');
-    pick.type = 'button'; pick.className = 'pick'; pick.textContent = '◉'; pick.title = 'Use in the card frame';
-    pick.setAttribute('aria-label', `Use photo ${i + 1} in the card frame`);
-    pick.onclick = () => { draft.framePhoto = i; renderPhotos(); changed(); };
+    const framed = (draft.framePhoto ?? 0) === i;
+    pick.type = 'button'; pick.className = 'pick'; pick.textContent = framed ? 'In the frame' : 'Use in frame';
+    pick.setAttribute('aria-label', framed ? `Photo ${i + 1} is in the card frame` : `Use photo ${i + 1} in the card frame`);
+    pick.setAttribute('aria-pressed', String(framed));
+    if (!framed) pick.onclick = () => { draft.framePhoto = i; renderPhotos(); changed(); };
     const rm = document.createElement('button');
     rm.type = 'button'; rm.className = 'rm'; rm.textContent = '×'; rm.setAttribute('aria-label', `Remove photo ${i + 1}`);
     rm.onclick = () => {
@@ -208,6 +212,7 @@ function showLinks(c: EditCredentials) {
   $<HTMLInputElement>('l-edit').value = `${location.origin}/create/?edit=${c.slug}#${c.token}`;
   $('links').hidden = false;
   $('b-make').textContent = 'Update the link';
+  $('links').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
 for (const b of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
@@ -246,6 +251,8 @@ async function start() {
     try {
       const saved = sanitizeDraft(JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null'));
       if (saved) draft = saved;
+      const wanted = new URLSearchParams(location.search).get('occasion');
+      if (wanted && (PRESET_IDS as readonly string[]).includes(wanted)) draft.preset = wanted as CardDraft['preset'];
       const c = JSON.parse(localStorage.getItem(CURRENT_KEY) ?? 'null');
       if (saved && c?.slug && c?.token) creds = c;
     } catch { /* ignore a corrupt saved draft */ }
