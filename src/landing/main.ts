@@ -1,1 +1,1 @@
-export {};
+import './landing.css';
