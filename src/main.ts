@@ -46,6 +46,7 @@ async function mount(cfg: CardConfig, opts: { keepOpen?: boolean; track?: boolea
     ctl = c;
     dock.state('closed');
     if (opts.keepOpen) c.jump();
+    else if (params.has('autoopen')) { dock.state('opening'); c.open(); } // the landing page's live sample opens itself
     (window as unknown as { __card: unknown }).__card = c; // handy for screenshots and tests
   } catch (e) {
     if (mine !== generation) return;
@@ -89,7 +90,7 @@ async function start() {
     if (!backendConfigured) return showMissing('This card cannot be loaded right now.');
     let card;
     try { card = await loadCard(slug); }
-    catch { return showMissing('We could not reach the server. Check your connection and try again.'); }
+    catch { return showMissing('We could not reach the server. Check your connection and reload.'); }
     const draft = card && sanitizeDraft(card.draft, slug);
     if (!draft) return showMissing();
     wireReport(slug);

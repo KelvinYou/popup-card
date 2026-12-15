@@ -20,25 +20,31 @@
 </head>
 <body class="landing">
 <main id="landing">
+  <p class="brand">Pop-up card</p>
   <section class="hero">
-    <p class="eyebrow">Pop-up card</p>
-    <h1>A paper card that opens<br>in 3D, sent as a link</h1>
-    <p class="lede">Write a note, add a few photos, pick an occasion. They tap the link, and the card unfolds with lights, petals and your words inside.</p>
-    <p class="cta"><a class="btn" href="/create/">Make yours</a><a class="ghost" href="/card/?demo=birthday">See a demo</a></p>
+    <div class="copy">
+      <h1>A card that opens when they tap the link</h1>
+      <p class="lede">Write a note, add up to six photos and pick an occasion. It arrives as a paper pop-up card that unfolds in 3D, with your words inside.</p>
+      <p class="cta"><a class="btn" href="/create/">Make yours</a><a class="ghost" href="/card/?demo=anniversary">Open a sample</a></p>
+      <ol class="steps">
+        <li>Write your note.</li>
+        <li>Add photos if you like.</li>
+        <li>Send the link. Keep the edit link to change it later.</li>
+      </ol>
+    </div>
+    <button class="stage" id="stage" type="button" aria-label="Open the sample card">
+      <img src="/shots/closed.jpg" width="1200" height="800" alt="A red pop-up card lying closed on a table, lit by candles, with the name Amy on the cover">
+    </button>
   </section>
-  <section class="demos" aria-label="Examples">
-    <a href="/card/?demo=anniversary" class="demo"><img src="/art/anniversary/sky.webp" alt="" width="600" height="400" loading="lazy"><span>Anniversary</span></a>
-    <a href="/card/?demo=birthday" class="demo"><img src="/art/birthday/sky.webp" alt="" width="600" height="400" loading="lazy"><span>Birthday</span></a>
-    <a href="/card/?demo=wedding" class="demo"><img src="/art/wedding/sky.webp" alt="" width="600" height="400" loading="lazy"><span>Wedding</span></a>
+  <section class="occasions" aria-labelledby="occ-h">
+    <h2 id="occ-h">Start from an occasion</h2>
+    <ul>
+      <li><a href="/create/?occasion=anniversary"><img src="/shots/anniversary.jpg" width="1200" height="800" loading="lazy" alt="The anniversary card open: a heart-shaped blossom tree under a full moon"><span>Anniversary</span></a></li>
+      <li><a href="/create/?occasion=birthday"><img src="/shots/birthday.jpg" width="1200" height="800" loading="lazy" alt="The birthday card open: a small stage with red curtains and a lit cake"><span>Birthday</span></a></li>
+      <li><a href="/create/?occasion=wedding"><img src="/shots/wedding.jpg" width="1200" height="800" loading="lazy" alt="The wedding card open: a flower arch over a tiered cake at sunset"><span>Wedding</span></a></li>
+    </ul>
   </section>
-  <section class="how">
-    <ol>
-      <li><b>Pick</b> an occasion and fill in the note.</li>
-      <li><b>Add</b> up to six photos. One stands in the card, the rest sit under the note.</li>
-      <li><b>Send</b> the link. Keep the edit link to change it later.</li>
-    </ol>
-  </section>
-  <footer>Made with three.js · Cards are removed after long inactivity</footer>
+  <footer><p>Photos are deleted after two years without a visit. Cards you never publish are deleted after a week.</p></footer>
 </main>
 <script type="module" src="/src/landing/main.ts"></script>
 </body>
