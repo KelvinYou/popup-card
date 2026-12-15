@@ -12,10 +12,10 @@
   },
   "dependencies": {
     "@supabase/storage-js": "^2.120.1",
-    "@vercel/og": "^1.0.3",
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "@types/three": "^0.187.0",
     "typescript": "~5.9.3",
     "vite": "^8.4.3",

@@ -1,7 +1,5 @@
 /** Vercel cron (see vercel.json) → the Supabase `cleanup` function. Vercel sends `Authorization: Bearer $CRON_SECRET` on cron calls. */
-export const config = { runtime: 'edge' };
-
-export default async function handler(req: Request) {
+export async function GET(req: Request) {
   const cron = process.env.CRON_SECRET;
   if (!cron || req.headers.get('authorization') !== `Bearer ${cron}`) return new Response('forbidden', { status: 403 });
   const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY!;
