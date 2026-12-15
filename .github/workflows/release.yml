@@ -1,7 +1,7 @@
 name: Release
 # Production only moves when a version tag is pushed (git tag v0.2.0 && git push origin v0.2.0).
-# The job checks the tagged commit, then points the `release` branch at it. Vercel's production branch is
-# `release`, so Vercel deploys exactly that commit. Rolling back = tag (or re-tag) an older commit.
+# The job checks the tagged commit, then deploys exactly that commit to Vercel production (with VERCEL_TOKEN),
+# or, without the token, moves the `release` branch for Vercel's branch tracking. Pushes to main never deploy.
 on:
   push:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
@@ -25,8 +25,20 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - name: Point release at the tagged commit (Vercel deploys it)
-        run: git push --force origin "$GITHUB_SHA:refs/heads/release"
+      - name: Deploy to Vercel production
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          if [ -n "$VERCEL_TOKEN" ]; then
+            # Source deploy: Vercel builds it with the project's own environment variables.
+            npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
+          else
+            # No token: move `release`, which Vercel deploys if its production branch is set to `release`.
+            echo "::warning::VERCEL_TOKEN is not set; pushing the release branch instead. Set the token, or set Vercel's production branch to release."
+            git push --force origin "$GITHUB_SHA:refs/heads/release"
+          fi
       - name: GitHub release with notes
         env:
           GH_TOKEN: ${{ github.token }}

@@ -73,8 +73,11 @@ npm version minor        # or patch / major: bumps package.json, commits, tags v
 git push origin main --follow-tags
 ```
 
-The `Release` workflow re-runs the checks on the tagged commit, moves the `release` branch to it (Vercel's production
-branch), and creates a GitHub Release with notes. Pushes to `main` get preview deployments only.
+The `Release` workflow re-runs the checks on the tagged commit, deploys that commit to Vercel production, and creates a
+GitHub Release with notes. Pushes to `main` never deploy (`vercel.json` turns that off); branches and PRs get previews.
+One-time setup, either way: (a) create a token at vercel.com/account/tokens and run `gh secret set VERCEL_TOKEN`, with
+`VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` from `.vercel/project.json`; or (b) with no token, the workflow moves a `release`
+branch instead, and you set Vercel > Settings > Environments > Production > Branch Tracking to `release`.
 Rollback: revert the bad commit on `main` and tag a new patch version.
 Supabase migrations and edge functions are deployed separately (`supabase db push`, `supabase functions deploy`).
 

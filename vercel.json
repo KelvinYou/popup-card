@@ -1,4 +1,19 @@
 {
-  "rewrites": [{ "source": "/c/:slug", "destination": "/card/index.html" }],
-  "crons": [{ "path": "/api/cleanup", "schedule": "17 3 * * *" }]
+  "rewrites": [
+    {
+      "source": "/c/:slug",
+      "destination": "/card/index.html"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cleanup",
+      "schedule": "17 3 * * *"
+    }
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "main": false
+    }
+  }
 }
