@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { PopupLayer } from '../config/types';
 import type { LayerTextures } from '../art/load';
 import { R } from './kit';
+import { POLAROID } from './photo';
 
 export const CARD = { W: 3.2, D: 2.4, H: 2.4, T: 0.02 };
 
@@ -13,6 +14,8 @@ export interface CardParts {
   layers: { cfg: PopupLayer; tex: LayerTextures; mat: THREE.MeshStandardMaterial }[];
   stars: number;
   pixelRatio: number;
+  /** A polaroid standing in the card, in front of the pop-ups. */
+  photo?: THREE.Texture;
 }
 
 /** The card: base on the table, back panel hinged at the spine, pop-up layers folding with it. */
@@ -52,6 +55,15 @@ export function buildCard(scene: THREE.Scene, p: CardParts) {
     const pivot = new THREE.Group(); pivot.position.set(0, 0.004 * (i + 1), cfg.depth); pivot.add(m); card.add(pivot);
     return pivot;
   });
+
+  if (p.photo) {
+    const mat = new THREE.MeshStandardMaterial({ map: p.photo, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
+    const geo = new THREE.PlaneGeometry(POLAROID.w, POLAROID.h); geo.translate(0, POLAROID.h / 2, 0);
+    const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true;
+    m.rotation.set(-0.22, 0, 0.13); // leans back against the art, slightly crooked
+    const pivot = new THREE.Group(); pivot.position.set(-W * 0.3, 0.004 * (p.layers.length + 2), D * 0.62); pivot.add(m); card.add(pivot);
+    pivots.push(pivot);
+  }
 
   return {
     stars: starMat,

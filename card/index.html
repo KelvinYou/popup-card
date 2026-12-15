@@ -27,9 +27,15 @@
     <p class="since" id="note-sub"></p>
     <p class="body" id="note-body"></p>
     <p class="sig" id="note-sig"></p>
+    <div id="album" hidden></div>
     <div id="seal" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path class="motif"/></svg></div>
   </article>
 </div>
+<div id="lightbox" hidden tabindex="-1" role="dialog" aria-label="Photo"><img alt=""></div>
+<div id="missing" hidden>
+  <div><h1>We couldn't find this card</h1><p id="missing-sub">The link may be wrong, or the card was taken down.</p><p><a href="/create/">Make a card of your own</a></p></div>
+</div>
+<button id="report" type="button" hidden>Report this card</button>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

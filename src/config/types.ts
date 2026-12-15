@@ -165,6 +165,10 @@ export interface CardConfig {
   backdrop: BackdropLayer;
   /** Ordered from the spine towards the front edge. */
   layers: PopupLayer[];
+  /** A photo in a polaroid frame standing in the card (from the creator's draft). `focus` is the point kept in frame. */
+  photo?: { url: string; focus: { x: number; y: number } };
+  /** All the creator's photos, shown as an album under the note. */
+  album?: { url: string; thumb: string; caption?: string }[];
   celebration: {
     particles: ParticleSet[];
     /** Index into particles: falls gently while the card stays open. */

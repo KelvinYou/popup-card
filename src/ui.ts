@@ -17,7 +17,7 @@ export function applyTheme(cfg: CardConfig, text: CardText) {
   for (const [k, v] of Object.entries(vars)) root.style.setProperty('--' + k, v);
   root.lang = cfg.lang;
   for (const href of [fonts.stylesheet, fonts.stylesheet2]) {
-    if (!href) continue;
+    if (!href || document.querySelector(`link[href="${href}"]`)) continue;
     const link = document.createElement('link');
     link.rel = 'stylesheet'; link.href = href;
     document.head.append(link);
@@ -47,6 +47,24 @@ export function fontsReady(cfg: CardConfig): Promise<unknown> {
     Promise.all(faces.map(f => document.fonts.load(f, sample))).catch(() => {}),
     new Promise(r => setTimeout(r, 3000)),
   ]);
+}
+
+/** Photos under the note: thumbnails that open the full picture. */
+export function setAlbum(album: { url: string; thumb: string; caption?: string }[] | undefined) {
+  const box = $('album'), box2 = $('lightbox'), big = box2.querySelector('img')!;
+  box.replaceChildren();
+  box.hidden = !album?.length;
+  for (const p of album ?? []) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('aria-label', p.caption || 'Open photo');
+    const im = document.createElement('img');
+    im.src = p.thumb; im.alt = p.caption ?? ''; im.loading = 'lazy'; im.onerror = () => { im.onerror = null; im.src = p.url; };
+    b.append(im);
+    b.onclick = () => { big.src = p.url; big.alt = p.caption ?? ''; box2.hidden = false; box2.focus(); };
+    box.append(b);
+  }
+  box2.onclick = () => { box2.hidden = true; };
+  box2.onkeydown = e => { if (e.key === 'Escape' || e.key === 'Enter') { e.stopPropagation(); box2.hidden = true; } };
 }
 
 export interface Dock {

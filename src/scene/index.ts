@@ -8,6 +8,7 @@ import { createFlock, createSparks } from './particles';
 import { artMaterial, baseMaterial, coverMaterial } from './sheets';
 import { isPhone, reduceMotion } from './kit';
 import { disposeScene } from './dispose';
+import { polaroidTexture } from './photo';
 
 export interface SceneEvents {
   /** Fully open: show the note and encore buttons. */
@@ -24,6 +25,8 @@ export interface CardController {
   open(): void;
   close(): void;
   encore(): void;
+  /** Snap to open without the celebration (the editor preview rebuilds the scene on every edit). */
+  jump(): void;
   /** `auto`: open/close animate on their own. `scrub`: the caller drives the opening with setProgress. */
   setMode(mode: 'auto' | 'scrub'): void;
   /** 0 (closed) to 1 (open); only used in scrub mode. Crossing 1 fires the celebration once. */
@@ -43,6 +46,9 @@ export async function createCardScene(canvas: HTMLCanvasElement, cfg: CardConfig
     loadLayer({ ...cfg.backdrop, keyed: false }, foil, aniso),
     ...cfg.layers.map(l => loadLayer(l, foil, aniso)),
   ]);
+
+  // a photo that fails to load must not break the card: it just leaves out the polaroid
+  const photoTex = cfg.photo ? await polaroidTexture(cfg.photo.url, cfg.photo.focus, aniso).catch(e => { console.warn('[popup-card] photo:', e); return undefined; }) : undefined;
 
   renderer.setPixelRatio(Math.min(devicePixelRatio, isPhone ? 1.75 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -73,6 +79,7 @@ export async function createCardScene(canvas: HTMLCanvasElement, cfg: CardConfig
     layers,
     stars: cfg.backdrop.stars ?? 0,
     pixelRatio: pr,
+    photo: photoTex,
   });
 
   const origin = new THREE.Vector3(0, 1.1, 0.9);
@@ -124,7 +131,7 @@ export async function createCardScene(canvas: HTMLCanvasElement, cfg: CardConfig
 
   // ---------- open / close / encore ----------
   let mode: 'auto' | 'scrub' = 'auto', scrubT = 0;
-  let prog = 0, goal = 0, raining = false, rainAcc = 0, flare = 0, headline = false;
+  let quiet = false, prog = 0, goal = 0, raining = false, rainAcc = 0, flare = 0, headline = false;
   const DUR = reduceMotion ? 0.001 : 3.4;
   const celebrate = () => {
     if (!reduceMotion) flocks.forEach((f, i) => (i === helixIdx ? f.helix(Math.round(cfg.celebration.particles[i].count * 0.75)) : f.burst(Math.round(cfg.celebration.particles[i].count * 0.25))));
@@ -135,6 +142,7 @@ export async function createCardScene(canvas: HTMLCanvasElement, cfg: CardConfig
     open() { goal = 1; },
     close() { goal = 0; reset(); },
     encore: celebrate,
+    jump() { goal = prog = 1; quiet = true; },
     setMode(m) { mode = m; if (m === 'scrub') scrubT = prog; else goal = prog > 0.5 ? 1 : 0; },
     setProgress(t) { scrubT = THREE.MathUtils.clamp(t, 0, 1); },
     dispose() {
@@ -166,7 +174,7 @@ export async function createCardScene(canvas: HTMLCanvasElement, cfg: CardConfig
       if (before === 1 && prog < 1) { raining = false; flocks.forEach(f => f.clear()); }
       if (prog <= 0.8) headline = false;
     } else if (goal > prog) prog = Math.min(goal, prog + dt / DUR); else if (goal < prog) prog = Math.max(goal, prog - (dt / DUR) * 1.4);
-    if (before < 1 && prog === 1) { raining = true; celebrate(); on.opened(); }
+    if (before < 1 && prog === 1) { raining = !quiet; if (!quiet) celebrate(); quiet = false; on.opened(); }
     if ((mode === 'scrub' || goal === 1) && prog > 0.8 && !headline) { headline = true; on.nearlyOpen(); }
     if (before > 0 && prog === 0 && goal === 0) on.closed();
     const e = ease(prog);

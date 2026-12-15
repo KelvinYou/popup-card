@@ -11,6 +11,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@supabase/storage-js": "^2.120.1",
+    "@vercel/og": "^1.0.3",
     "three": "^0.187.0"
   },
   "devDependencies": {
