@@ -33,7 +33,12 @@
 </div>
 <div id="lightbox" hidden tabindex="-1" role="dialog" aria-label="Photo"><img alt=""></div>
 <div id="missing" hidden>
-  <div><h1>We couldn't find this card</h1><p id="missing-sub">The link may be wrong, or the card was taken down.</p><p><a href="/create/">Make a card of your own</a></p></div>
+  <div>
+    <div class="blank" aria-hidden="true"><i></i></div>
+    <h1>This card isn't here</h1>
+    <p id="missing-sub">The link may have a typo, or its maker took the card down.</p>
+    <p><a class="again" href="/create/">Make a card of your own</a></p>
+  </div>
 </div>
 <button id="report" type="button" hidden>Report this card</button>
 <script type="module" src="/src/main.ts"></script>
