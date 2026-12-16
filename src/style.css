@@ -80,3 +80,23 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
   #note article { animation: none; }
   #loading i { animation: none; }
 }
+
+/* Static version (no WebGL): the preset's backdrop under the headline and the note button */
+#flat { background: var(--flat-bg, none) center / cover no-repeat; }
+/* Card not found / taken down */
+#missing { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; background: #1c1a22; z-index: 30; }
+#missing[hidden] { display: none; }
+#missing article { max-width: 380px; padding: 36px 32px; text-align: center; border-radius: 6px; color: #3a2f3d;
+  background: linear-gradient(160deg, #fffaf3, #f0e3d2); box-shadow: 0 18px 50px rgba(0,0,0,.45); font-family: Georgia, serif; }
+#missing h1 { margin: 0 0 10px; font-size: 24px; font-weight: 600; }
+#missing p { margin: 0 0 22px; opacity: .75; line-height: 1.5; }
+#missing a { color: #8e4457; font-weight: 600; }
+
+/* Album strip in the note, and the full-size viewer */
+#album { display: flex; gap: 10px; margin: 18px -4px 0; padding: 4px; overflow-x: auto; scroll-snap-type: x proximity; }
+#album[hidden] { display: none; }
+#album button { flex: none; padding: 5px 5px 14px; border: 0; border-radius: 2px; background: #fffdf8; box-shadow: 0 3px 10px rgba(0,0,0,.25); cursor: pointer; scroll-snap-align: start; }
+#album img { display: block; height: 84px; width: auto; max-width: 140px; object-fit: cover; }
+#lightbox { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 20px; background: rgba(8,6,12,.88); cursor: zoom-out; }
+#lightbox[hidden] { display: none; }
+#lightbox img { max-width: 100%; max-height: 100%; border-radius: 3px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }

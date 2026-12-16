@@ -12,6 +12,8 @@
 <canvas id="gl"></canvas>
 <div id="loading"><div><h1 id="l-title"></h1><p id="l-sub"></p><div><i></i><i></i><i></i></div></div></div>
 <div id="flat" hidden><p id="flat-text"></p></div>
+<div id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo"><img alt=""></div>
+<main id="missing" hidden><article><h1>This card can’t be found</h1><p>The link may be wrong, or the card was taken down.</p><a href="/">Make your own card</a></article></main>
 <header id="top"><h1 id="t-head"></h1><p id="t-sub"></p></header>
 <p id="hint"></p>
 <div id="dock">
@@ -27,6 +29,7 @@
     <p class="since" id="note-sub"></p>
     <p class="body" id="note-body"></p>
     <p class="sig" id="note-sig"></p>
+    <div id="album" hidden></div>
     <div id="seal" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path class="motif"/></svg></div>
   </article>
 </div>

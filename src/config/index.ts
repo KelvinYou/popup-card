@@ -1,5 +1,6 @@
 import type { CardConfig } from './types';
 import { applyCjkFonts } from './cjk';
+import type { CardDraft } from '../draft';
 import { anniversary } from './presets/anniversary';
 import { birthday } from './presets/birthday';
 import { wedding } from './presets/wedding';
@@ -25,6 +26,29 @@ export function resolveConfig(search: string): CardConfig {
   if (from) cfg.people.from = from.slice(0, 60);
   if (since !== null) cfg.date = DATE.test(since) ? since : undefined;
   if (note) cfg.text.note = note.slice(0, 1200);
+  applyCjkFonts(cfg);
+  return cfg;
+}
+
+/** Saved card (already sanitised by `sanitizeDraft`) → full config: the preset plus the draft's overrides. */
+export function resolveFromDraft(draft: CardDraft, urls?: { photo(path: string): string; thumb(path: string): string }): CardConfig {
+  const cfg = structuredClone(PRESETS[draft.preset] ?? PRESETS[DEFAULT_PRESET]);
+  if (draft.people.to) cfg.people.to = draft.people.to;
+  if (draft.people.from) cfg.people.from = draft.people.from;
+  if (draft.date) cfg.date = draft.date;
+  if (draft.note) cfg.text.note = draft.note;
+  Object.assign(cfg.text, draft.text);
+  const look = draft.look;
+  if (look?.motif) cfg.theme.motif = look.motif;
+  if (look?.candles !== undefined) cfg.scene.candles = look.candles;
+  if (look?.particles && cfg.celebration) {
+    const keep = cfg.celebration.particles.filter(p => look.particles!.includes(p.shape));
+    if (keep.length) cfg.celebration.particles = keep;
+  }
+  if (draft.photos?.length && urls) {
+    cfg.photos = draft.photos.map(p => ({ url: urls.photo(p.path), thumb: urls.thumb(p.path), w: p.w, h: p.h, caption: p.caption, focus: p.focus }));
+    cfg.framePhoto = draft.framePhoto ?? 0;
+  }
   applyCjkFonts(cfg);
   return cfg;
 }

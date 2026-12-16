@@ -89,7 +89,7 @@ export function baseMaterial(cfg: CardConfig, text: CardText, aniso: number) {
 }
 
 /** Fill text at `px`: wrap to at most `maxLines`, then shrink (down to `minPx`) until it fits `maxW`. `y` is the last line's baseline, so extra lines grow upward. */
-function fitText(g: Ctx, s: string, font: string, px: number, maxW: number, x: number, y: number, maxLines = 2, minPx = 18) {
+export function fitText(g: Ctx, s: string, font: string, px: number, maxW: number, x: number, y: number, maxLines = 2, minPx = 18) {
   let size = px, lines: string[] = [];
   for (; size >= minPx; size -= 2) {
     g.font = font.replace('{px}', String(size));

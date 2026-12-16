@@ -6,6 +6,7 @@ import { CARD, buildCard } from './card';
 import { createPost } from './post';
 import { createFlock, createSparks } from './particles';
 import { artMaterial, baseMaterial, coverMaterial } from './sheets';
+import { buildPolaroid, loadPhotoTexture } from './photo';
 import { isPhone, reduceMotion } from './kit';
 import { disposeScene } from './dispose';
 
@@ -63,6 +64,10 @@ export async function createCardScene(canvas: HTMLCanvasElement, cfg: CardConfig
   const dust = cfg.scene.dust ? addDust(scene, pr, lights.key.position) : null;
   if (cfg.scene.scatter) addScatter(scene, cfg.scene.scatter, CARD.W, CARD.D);
 
+  // A photo that fails to load (offline, deleted) must not stop the card from opening.
+  const framePhoto = cfg.photos?.[cfg.framePhoto ?? 0];
+  const polaroid = framePhoto ? await loadPhotoTexture(framePhoto.thumb, aniso).then(t => buildPolaroid(framePhoto, t, cfg.theme.fonts.script, aniso)).catch(() => undefined) : undefined;
+
   const backdrop = artMaterial(backTex, false);
   const layers = cfg.layers.map((l, i) => ({ cfg: l, tex: layerTex[i], mat: artMaterial(layerTex[i], true) }));
   const card = buildCard(scene, {
@@ -71,6 +76,7 @@ export async function createCardScene(canvas: HTMLCanvasElement, cfg: CardConfig
     backdrop,
     edge: cfg.theme.scene.edge,
     layers,
+    polaroid,
     stars: cfg.backdrop.stars ?? 0,
     pixelRatio: pr,
   });

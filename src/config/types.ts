@@ -140,6 +140,9 @@ export interface CardText {
   canvasLabel: string;
 }
 
+/** A guest photo on the card: `url` is the full image, `thumb` the small one (album strip, polaroid). */
+export interface PhotoRef { url: string; thumb: string; w: number; h: number; caption?: string; focus?: { x: number; y: number } }
+
 export interface CardConfig {
   id: string;
   lang: string;
@@ -153,6 +156,9 @@ export interface CardConfig {
   /** How {counter} reads for 0, 1 and n whole years; `upcoming` is for an `event` date still ahead. */
   counter: { zero: string; one: string; many: string; upcoming?: string };
   text: CardText;
+  /** Photos from the creator (saved cards only); `framePhoto` indexes the one shown in the polaroid. */
+  photos?: PhotoRef[];
+  framePhoto?: number;
   /** Replaces text fields when there is no `date` (e.g. headlines built from {counter}). */
   textNoDate?: Partial<CardText>;
   theme: Theme;

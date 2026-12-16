@@ -4,6 +4,7 @@ import { daysUntil, fill, ordinal, resolveText, yearsSince } from './text';
 import type { CardConfig } from './config/types';
 import { anniversary } from './config/presets/anniversary';
 import { wrapLines } from './scene/wrap';
+import { resolveFromDraft } from './config';
 import { birthday } from './config/presets/birthday';
 import { wedding } from './config/presets/wedding';
 import { PRESETS } from './config';
@@ -143,5 +144,42 @@ describe('wrapLines', () => {
     const lines = wrapLines('祝你生日快乐身体健康万事如意', 80, w);
     expect(lines.length).toBeGreaterThan(1);
     expect(lines.join('')).toBe('祝你生日快乐身体健康万事如意');
+  });
+});
+
+import { fitSize } from './photos/compress';
+describe('fitSize', () => {
+  it('scales the long edge down, never up', () => {
+    expect(fitSize(4000, 3000, 1600)).toEqual({ w: 1600, h: 1200 });
+    expect(fitSize(3000, 4000, 1600)).toEqual({ w: 1200, h: 1600 });
+    expect(fitSize(800, 600, 1600)).toEqual({ w: 800, h: 600 });
+  });
+});
+
+describe('resolveFromDraft', () => {
+  it('applies the draft over its preset', () => {
+    const cfg = resolveFromDraft({ v: 1, preset: 'wedding', people: { to: 'Amy', from: '' }, date: '2030-01-02', note: 'Hello', text: { headline: 'Custom' }, look: { motif: 'heart', candles: false, particles: ['petal'] } });
+    expect(cfg.id).toBe('wedding');
+    expect(cfg.people).toEqual({ to: 'Amy', from: wedding.people.from });
+    expect([cfg.date, cfg.text.note, cfg.text.headline, cfg.theme.motif, cfg.scene.candles]).toEqual(['2030-01-02', 'Hello', 'Custom', 'heart', false]);
+    expect(cfg.celebration!.particles.map(p => p.shape)).toEqual(['petal']);
+    expect(wedding.text.headline).toBe('{counter}'); // preset untouched
+  });
+});
+
+import { coverCrop } from './scene/crop';
+describe('coverCrop', () => {
+  it('crops the long side and follows the focus point', () => {
+    expect(coverCrop(2, 1)).toEqual({ repeat: { x: 0.5, y: 1 }, offset: { x: 0.25, y: 0 } });
+    expect(coverCrop(2, 1, { x: 0, y: 0.5 }).offset.x).toBe(0);
+    expect(coverCrop(2, 1, { x: 1, y: 0.5 }).offset.x).toBe(0.5);
+    expect(coverCrop(0.5, 1)).toEqual({ repeat: { x: 1, y: 0.5 }, offset: { x: 0, y: 0.25 } });
+    expect(coverCrop(0.5, 1, { x: 0.5, y: 0 }).offset.y).toBe(0.5); // focus at the top keeps the top (v runs bottom-up)
+    expect(coverCrop(1, 1)).toEqual({ repeat: { x: 1, y: 1 }, offset: { x: 0, y: 0 } });
+  });
+  it('resolveFromDraft maps photo paths to urls', () => {
+    const p = 'cards/aB3dE6gH9k/123e4567-e89b-12d3-a456-426614174000.webp';
+    const cfg = resolveFromDraft({ v: 1, preset: 'wedding', people: { to: 'A', from: 'B' }, note: '', photos: [{ path: p, w: 800, h: 600 }], framePhoto: 0 }, { photo: x => 'P/' + x, thumb: x => 'T/' + x });
+    expect(cfg.photos).toEqual([{ url: 'P/' + p, thumb: 'T/' + p, w: 800, h: 600, caption: undefined, focus: undefined }]);
   });
 });

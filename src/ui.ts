@@ -28,6 +28,7 @@ export function applyTheme(cfg: CardConfig, text: CardText) {
   const set = (id: string, s: string) => { $(id).textContent = s; };
   set('l-title', text.loading); set('l-sub', text.loadingSub);
   set('flat-text', text.fallback);
+  if (cfg.backdrop) $('flat').style.setProperty('--flat-bg', `url(${cfg.backdrop.src})`);
   set('t-head', text.headline); set('t-sub', text.subline);
   set('hint', text.hint);
   set('b-open', text.open); set('b-note', text.readNote); set('b-close', text.close);
@@ -35,6 +36,7 @@ export function applyTheme(cfg: CardConfig, text: CardText) {
   set('note-title', text.noteTitle); set('note-sub', text.noteSub);
   set('note-body', text.note); set('note-sig', text.signature);
   $('note-x').setAttribute('aria-label', text.closeNote);
+  renderAlbum(cfg);
   $('gl').setAttribute('aria-label', text.canvasLabel);
 }
 
@@ -76,7 +78,7 @@ export function wireUI(actions: { open(): void; close(): void; encore(): void })
       if (s === 'closed') show(['b-open']);
       else if (s === 'opening') show([]);
       else if (s === 'open') show(['b-note', 'b-encore', 'b-close']);
-      else { show(['b-note']); $('gl').hidden = true; $('hint').hidden = true; $('flat').hidden = false; }
+      else { show(['b-note']); $('gl').hidden = true; $('hint').hidden = true; $('flat').hidden = false; $('top').classList.add('on'); }
     },
     headline(on) { $('top').classList.toggle('on', on); },
     hideHint,
@@ -87,4 +89,22 @@ export function wireUI(actions: { open(): void; close(): void; encore(): void })
   $('b-encore').onclick = () => actions.encore();
   $('b-close').onclick = () => { dock.state('opening'); dock.headline(false); closeNote(); actions.close(); };
   return dock;
+}
+
+/** Photo strip at the bottom of the note; a tap opens the full image. Thumbnails load lazily. */
+function renderAlbum(cfg: CardConfig) {
+  const album = $('album'), box = $('lightbox'), big = box.querySelector('img')!;
+  album.replaceChildren();
+  album.hidden = !cfg.photos?.length;
+  const close = () => { box.hidden = true; big.removeAttribute('src'); };
+  box.onclick = close;
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) { e.stopImmediatePropagation(); close(); } }, true);
+  for (const p of cfg.photos ?? []) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('aria-label', p.caption || 'Open photo');
+    const img = new Image(); img.src = p.thumb; img.loading = 'lazy'; img.alt = p.caption ?? ''; img.decoding = 'async';
+    b.append(img);
+    b.onclick = () => { big.src = p.url; big.alt = p.caption ?? ''; box.hidden = false; };
+    album.append(b);
+  }
 }

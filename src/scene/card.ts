@@ -11,6 +11,8 @@ export interface CardParts {
   backdrop: THREE.MeshStandardMaterial;
   edge: string;
   layers: { cfg: PopupLayer; tex: LayerTextures; mat: THREE.MeshStandardMaterial }[];
+  /** Built polaroid (see photo.ts); stands in front of the layers and folds up with the card. */
+  polaroid?: THREE.Object3D;
   stars: number;
   pixelRatio: number;
 }
@@ -52,6 +54,12 @@ export function buildCard(scene: THREE.Scene, p: CardParts) {
     const pivot = new THREE.Group(); pivot.position.set(0, 0.004 * (i + 1), cfg.depth); pivot.add(m); card.add(pivot);
     return pivot;
   });
+
+  if (p.polaroid) {
+    const tilt = new THREE.Group(); tilt.rotation.z = -0.12; tilt.add(p.polaroid);
+    const pivot = new THREE.Group(); pivot.position.set(0.98, 0.004 * (pivots.length + 1), 1.95); pivot.add(tilt); card.add(pivot);
+    pivots.push(pivot);
+  }
 
   return {
     stars: starMat,
