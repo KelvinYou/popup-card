@@ -78,8 +78,19 @@ GitHub Release with notes. Pushes to `main` never deploy (`vercel.json` turns th
 One-time setup, either way: (a) create a token at vercel.com/account/tokens and run `gh secret set VERCEL_TOKEN`, with
 `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` from `.vercel/project.json`; or (b) with no token, the workflow moves a `release`
 branch instead, and you set Vercel > Settings > Environments > Production > Branch Tracking to `release`.
-Rollback: revert the bad commit on `main` and tag a new patch version.
-Supabase migrations and edge functions are deployed separately (`supabase db push`, `supabase functions deploy`).
+Supabase migrations and edge functions are not part of the workflow. Before tagging a release that needs them, run
+`supabase db push` and `supabase functions deploy`. Migrations must still work with the previous release, so a rollback
+stays safe.
+
+Rollback, in this order:
+
+1. Restore service: `vercel rollback <deployment>` (or Instant Rollback in the dashboard). This turns off automatic
+   production assignment.
+2. Fix forward on `main` and tag a new patch version. After the release workflow deploys it, run
+   `vercel promote <that deployment>` to give it the production domain and turn automatic assignment back on.
+3. Never move or re-push an existing tag.
+
+Shared rules: `personal-os/docs/release-standard.md`. The Vercel CLI in `release.yml` is pinned; bump it on purpose.
 
 ## Notes
 
